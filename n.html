@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Admissions & Student Support Agent - Nhóm 26</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: '#0f172a',    // slate-900
+                            light: '#f8fafc',   // slate-50
+                            accent: '#f59e0b',  // amber-500 (Growth/Highlights)
+                            safe: '#10b981',    // emerald-500 (Reliability/Cache)
+                            alert: '#ef4444'    // red-500 (Escalation)
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Strict Chart Container Styling as required */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 250px;
+                max-height: 300px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-brand-light text-slate-800 font-sans antialiased">
+
+    <!-- Chosen Palette: Navy/Slate as primary darks, Amber for cost/growth highlights, Emerald for optimization/safety, White/Slate-50 for clean backgrounds. -->
+
+    <!-- Application Structure Plan: 
+         Structure: Single-page scrolling dashboard acting as an interactive pitch deck. 
+         Sections: 
+         1. Hero (The Mission)
+         2. Context & Architecture (The Hybrid solution to Enterprise Constraints)
+         3. Financials (Cost Anatomy with interactive charts)
+         4. Optimization Lab (Interactive tabs showing 3 key strategies)
+         5. Reliability (Visual hierarchy of the Graceful Degradation fallback)
+         6. Future Vision (Radar chart mapping Phase 2 skills).
+         Why this structure?: It translates a linear 6-slide pitch deck into a narrative web experience. It allows stakeholders to digest the high-level message immediately, then dive into charts and interactive elements to understand the 'how' and 'why' behind the engineering decisions (Cost, Routing, Fallbacks) without being overwhelmed by text. 
+    -->
+
+    <!-- Visualization & Content Choices: 
+         1. Financials: 
+            - Goal: Compare MVP vs Growth costs & show cost drivers. 
+            - Viz: Chart.js Bar Chart (Cost vs Volume) and Doughnut Chart (Cost Breakdown).
+            - Interaction: Tooltips for exact numbers. 
+            - Justification: Clearly illustrates the non-linear growth and highlights that Tokens/Ops are the main drivers, not just basic compute.
+         2. Optimization Strategies:
+            - Goal: Explain 3 core tactics (Caching, Compression, Routing).
+            - Viz: Interactive JS Tab/Card system (No SVG). 
+            - Interaction: Click to reveal impact and implementation timeline.
+            - Justification: Keeps the UI clean while allowing deep-dives into the engineering rationale.
+         3. Reliability (Fallback):
+            - Goal: Show the 3-tier survival mechanism.
+            - Viz: Stacked HTML/CSS blocks using CSS colors to mimic a traffic light (Green -> Yellow -> Red).
+            - Justification: Immediately communicates the concept of "Graceful Degradation" without needing complex SVG diagrams.
+         4. Phase 2 Skills:
+            - Goal: Show current capability vs needed capability.
+            - Viz: Chart.js Radar Chart.
+            - Justification: Standard consulting method to visualize skill gaps and strategic alignment (Track 3).
+         NO SVG/Mermaid used. Only Canvas, HTML, CSS, and Unicode icons. 
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-brand-navy text-white z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 font-bold text-xl tracking-tight">
+                    UniAdmin <span class="text-brand-accent">AI</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#overview" class="hover:text-brand-accent transition">Tổng quan</a>
+                    <a href="#architecture" class="hover:text-brand-accent transition">Kiến trúc</a>
+                    <a href="#financials" class="hover:text-brand-accent transition">Chi phí</a>
+                    <a href="#optimization" class="hover:text-brand-accent transition">Tối ưu</a>
+                    <a href="#reliability" class="hover:text-brand-accent transition">Độ ổn định</a>
+                    <a href="#phase2" class="hover:text-brand-accent transition">Phase 2</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="overview" class="pt-24 pb-16 bg-brand-navy text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
+                University Admissions & Student Support Agent
+            </h1>
+            <p class="text-xl md:text-2xl text-slate-300 mb-8 font-light">
+                "Điểm chạm thông tin duy nhất - Trải nghiệm tuyển sinh không gián đoạn."
+            </p>
+            <!-- Removed Purpose div -->
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- Section: Context & Architecture -->
+        <section id="architecture" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-navy mb-4 border-b-4 border-brand-accent pb-2 inline-block">Bối
+                    cảnh & Kiến trúc Hybrid</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Constraints & Users -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xl font-bold text-brand-navy mb-4">👥 Phân khúc Người Dùng</h3>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="text-3xl mb-2">🎓</div>
+                                <div class="font-semibold text-sm">Thí sinh</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="text-3xl mb-2">🎒</div>
+                                <div class="font-semibold text-sm">Sinh viên mới</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="text-3xl mb-2">👨‍💼</div>
+                                <div class="font-semibold text-sm">Cán bộ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xl font-bold text-brand-navy mb-4">⚠️ 3 Ràng buộc Enterprise</h3>
+                        <ul class="space-y-3 text-slate-700">
+                            <li class="flex items-start">
+                                <span class="mr-2 text-brand-accent font-bold">1.</span>
+                                <span><strong>Traffic biến động cực mạnh:</strong> Đỉnh điểm mùa tuyển sinh có thể tăng
+                                    gấp 3 lần (Peak 3x).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-brand-accent font-bold">2.</span>
+                                <span><strong>Nội dung thay đổi liên tục:</strong> Cập nhật mốc thời gian, chỉ tiêu, quy
+                                    định theo từng đợt.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-brand-accent font-bold">3.</span>
+                                <span><strong>Dữ liệu nhạy cảm:</strong> Xử lý dữ liệu PII (cá nhân) của thí sinh và hồ
+                                    sơ nhập học.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Hybrid Architecture -->
+                <div class="bg-slate-900 text-white p-8 rounded-xl shadow-lg flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Chiến lược Triển khai: HYBRID</h3>
+                    <p class="text-slate-400 mb-8 text-center text-sm">Cân bằng giữa tốc độ Scale trên Cloud và tính Bảo
+                        mật tại On-premise.</p>
+
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <!-- Cloud -->
+                        <div class="flex-1 bg-slate-800 p-6 rounded-lg text-center border border-slate-600 w-full">
+                            <div class="text-4xl mb-3 text-brand-accent">☁️</div>
+                            <h4 class="font-bold text-lg mb-2">Public Cloud</h4>
+                            <p class="text-xs text-slate-300">LLM Reasoning & RAG (FAQ/Quy định công khai). Đảm bảo
+                                Auto-scale khi Peak Traffic.</p>
+                        </div>
+
+                        <!-- Connector -->
+                        <div class="text-2xl text-slate-500 transform rotate-90 md:rotate-0">
+                            ↔️
+                        </div>
+
+                        <!-- On-Prem -->
+                        <div class="flex-1 bg-slate-800 p-6 rounded-lg text-center border border-slate-600 w-full">
+                            <div class="text-4xl mb-3 text-brand-safe">🏢</div>
+                            <h4 class="font-bold text-lg mb-2">On-Premise</h4>
+                            <p class="text-xs text-slate-300">Database hồ sơ thí sinh & API nội bộ trường. Đảm bảo Data
+                                Privacy (PII).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Financials -->
+        <section id="financials" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-navy mb-4 border-b-4 border-brand-accent pb-2 inline-block">
+                    Cost Anatomy: MVP to Growth</h2>
+            </div>
+
+            <!-- Giả định Ước lượng -->
+            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-8 shadow-sm">
+                <h3 class="text-lg font-bold text-brand-navy mb-3">📊 Giả định Ước lượng (Worksheet 2)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div>
+                        <strong class="text-slate-800">Giai đoạn MVP:</strong>
+                        <ul class="list-disc pl-5 mt-1 text-slate-600">
+                            <li>300 user/ngày (3 req/user)</li>
+                            <li>~27,000 request/tháng</li>
+                            <li>Ngân sách base: ~6 triệu VNĐ/tháng</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong class="text-slate-800">Giai đoạn Growth (Peak):</strong>
+                        <ul class="list-disc pl-5 mt-1 text-slate-600">
+                            <li>1,500 user/ngày (4 req/user)</li>
+                            <li>~180,000 request/tháng</li>
+                            <li>Ngân sách base: ~21 triệu VNĐ/tháng</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong class="text-slate-800">Cấu trúc Token/Request:</strong>
+                        <ul class="list-disc pl-5 mt-1 text-slate-600">
+                            <li>Input (Prompt + FAQ Context): ~1,040 tokens</li>
+                            <li>Output (Answer): ~270 tokens</li>
+                            <li>Trung bình tổng: 1,310 tokens/req</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <!-- Bar Chart: MVP vs Growth -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-center mb-2">Chi phí & Requests (MVP vs Growth)</h3>
+                    <p class="text-center text-sm text-slate-500 mb-6">Sự bùng nổ 235.8 triệu tokens/tháng ở giai đoạn
+                        Growth</p>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: Cost Breakdown -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-center mb-2">Cơ cấu Chi phí Hệ thống</h3>
+                    <p class="text-center text-sm text-slate-500 mb-6">Token là động lực chính, Ops là chìa khóa ổn định
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="costBreakdownChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-4 bg-amber-50 rounded border border-amber-200 text-sm text-amber-900">
+                        <strong>💡 Insight:</strong> LLM API chiếm ~50% ngân sách (21tr VNĐ ở Growth), nhưng <strong>Chi
+                            phí ẩn (~30%)</strong> cho Monitoring, Human Review, và Content Maintenance là những khoản
+                        "cứu mạng" hệ thống thực tế.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Optimization -->
+        <section id="optimization" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-navy mb-4 border-b-4 border-brand-accent pb-2 inline-block">
+                    Performance & Cost Optimization</h2>
+                <p class="text-slate-600 text-lg leading-relaxed">
+                    Tối ưu hóa tài nguyên thông minh. Dưới đây là 3 lớp tối ưu chuyên biệt được lựa chọn dựa trên phân tích bài toán tuyển sinh. Nhấp vào từng chiến lược để xem chi tiết.
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Interactive Menu -->
+                <div class="w-full md:w-1/3 space-y-3" id="opt-menu">
+                    <button onclick="showOptDetail('caching')"
+                        class="opt-btn w-full text-left p-4 rounded-lg font-bold border-2 border-brand-safe bg-brand-safe text-white transition shadow-md">
+                        1. Semantic Caching
+                    </button>
+                    <button onclick="showOptDetail('compression')"
+                        class="opt-btn w-full text-left p-4 rounded-lg font-bold border-2 border-slate-300 text-slate-600 bg-white hover:bg-slate-50 transition shadow-sm">
+                        2. Prompt Compression
+                    </button>
+                    <button onclick="showOptDetail('routing')"
+                        class="opt-btn w-full text-left p-4 rounded-lg font-bold border-2 border-slate-300 text-slate-600 bg-white hover:bg-slate-50 transition shadow-sm">
+                        3. Model Routing
+                    </button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="w-full md:w-2/3 bg-white p-8 rounded-xl shadow-md border border-slate-200 h-full min-h-[250px]"
+                    id="opt-content-area">
+                    <!-- Dynamic Content Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Excluded Strategies (Worksheet 3) -->
+            <div class="mt-8 bg-slate-800 text-white p-6 rounded-xl shadow-md border border-slate-700">
+                <h3 class="text-lg font-bold mb-3 flex items-center"><span class="mr-2">❌</span> Tại sao chưa ưu tiên Fine-tuning hay Self-hosted Model?</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
+                    <div>
+                        <strong class="text-white">Không chọn Fine-tuning sớm:</strong> Bài toán chủ yếu là FAQ + RAG (lấy context thay đổi liên tục từ tài liệu quy định). Lợi ích tức thì từ Caching và Context Compression cao hơn nhiều. Fine-tuning tốn kém, cần tập dữ liệu lớn đã được làm sạch và framework đánh giá (eval) phức tạp chưa có sẵn ở MVP.
+                    </div>
+                    <div>
+                        <strong class="text-white">Không chọn Self-hosted/On-prem Inference sớm:</strong> Tự vận hành model làm tăng đột biến độ phức tạp (MLOps, GPU FinOps). Ở giai đoạn đầu, tối ưu việc dùng Cloud API thông minh (Hybrid) sẽ hiệu quả về chi phí và dễ Scale trong mùa cao điểm hơn là tự xây hạ tầng Inference.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Reliability -->
+        <section id="reliability" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-navy mb-4 border-b-4 border-brand-accent pb-2 inline-block">
+                    Reliability: Graceful Degradation</h2>
+                <p class="text-slate-600 text-lg leading-relaxed">
+                    <strong>Triết lý thiết kế:</strong> Hệ thống có thể trả lời chậm hoặc ít chi tiết hơn, nhưng <strong>không bao giờ sập hoàn
+                        toàn</strong>, đảm bảo thí sinh luôn nhận được phản hồi qua các "thảm họa" traffic.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 p-8 rounded-xl shadow-inner border border-slate-200">
+                <div class="flex flex-col lg:flex-row gap-8 items-center justify-center">
+
+                    <!-- The Threat -->
+                    <div class="w-full lg:w-1/3 text-center lg:text-left space-y-4">
+                        <div class="text-5xl mb-2">🌪️</div>
+                        <h3 class="text-xl font-bold text-brand-navy">3 Kịch bản Sự cố (W4)</h3>
+                        <ul class="text-left text-sm text-slate-600 space-y-3">
+                            <li><strong class="text-slate-800">1. Traffic tăng đột biến:</strong> Request dồn dập lúc mở cổng hồ sơ -> <span class="italic">Dùng Queue, Rate Limiting, Cache.</span></li>
+                            <li><strong class="text-slate-800">2. Provider Timeout:</strong> LLM API lỗi/sập -> <span class="italic">Bật Circuit Breaker, Fallback sang Model nhẹ.</span></li>
+                            <li><strong class="text-slate-800">3. Response siêu chậm:</strong> RAG/DB nghẽn -> <span class="italic">Rút gọn top-k context, ưu tiên trả lời ngắn gọn trước.</span></li>
+                        </ul>
+                        <div
+                            class="mt-4 p-3 bg-white border border-slate-300 rounded font-mono text-xs text-slate-500 shadow-sm text-center lg:text-left">
+                            Giải pháp cốt lõi: Fallback theo 3 tầng để luôn giữ dịch vụ sống sót.
+                        </div>
+                    </div>
+
+                    <!-- Visual Fallback Flow -->
+                    <div class="w-full lg:w-2/3 flex flex-col space-y-3">
+                        <!-- Tier 1 -->
+                        <div
+                            class="flex items-stretch bg-white border-l-8 border-brand-safe shadow-sm rounded-r-lg overflow-hidden transition-transform transform hover:scale-[1.02]">
+                            <div
+                                class="p-4 bg-green-50 flex items-center justify-center font-bold text-brand-safe w-24 border-r border-slate-100">
+                                Tầng 1
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-800">Cached / Tĩnh (Ưu tiên)</h4>
+                                <p class="text-sm text-slate-600">Trả lời ngay lập tức các FAQ lặp lại từ Cache. Độ trễ
+                                    gần bằng 0.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tier 2 -->
+                        <div
+                            class="flex items-stretch bg-white border-l-8 border-amber-400 shadow-sm rounded-r-lg overflow-hidden transition-transform transform hover:scale-[1.02]">
+                            <div
+                                class="p-4 bg-amber-50 flex items-center justify-center font-bold text-amber-600 w-24 border-r border-slate-100">
+                                Tầng 2
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-800">Simplified AI (Model Nhẹ)</h4>
+                                <p class="text-sm text-slate-600">Nếu Model chính lỗi/chậm -> Fallback sang model nhỏ
+                                    hơn, cắt bớt context để giữ hệ thống chạy.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tier 3 -->
+                        <div
+                            class="flex items-stretch bg-white border-l-8 border-brand-alert shadow-sm rounded-r-lg overflow-hidden transition-transform transform hover:scale-[1.02]">
+                            <div
+                                class="p-4 bg-red-50 flex items-center justify-center font-bold text-brand-alert w-24 border-r border-slate-100">
+                                Tầng 3
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h4 class="font-bold text-slate-800">Human Handoff (Tạo Ticket)</h4>
+                                <p class="text-sm text-slate-600">Hệ thống quá tải hoặc độ tự tin thấp -> Tự động gom
+                                    ticket chuyển cán bộ xử lý, không bỏ rơi user.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Phase 2 Roadmap -->
+        <section id="phase2" class="scroll-mt-20 pb-24">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-brand-navy mb-4 border-b-4 border-brand-accent pb-2 inline-block">
+                    Phase 2: Track 3 – AI Application</h2>
+                <p class="text-slate-600 text-lg leading-relaxed">
+                    Radar Chart minh họa định vị sức mạnh cốt lõi của nhóm nằm ở AI Engineering. Đây là cơ sở vững chắc để chọn Track 3, với mục tiêu nâng tầm Agent từ "Công cụ trả lời" thành "Người đồng hành cá nhân hóa".
+                </p>
+            </div>
+
+            <div
+                class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                <!-- Radar Chart -->
+                <div>
+                    <h3 class="text-center font-bold text-xl text-brand-navy mb-4">Skills Map Nhóm 26</h3>
+                    <div class="chart-container" style="max-height: 350px;">
+                        <canvas id="skillsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Action Plan -->
+                <div class="space-y-6">
+                    <div class="border-l-4 border-brand-accent pl-4">
+                        <h3 class="font-bold text-xl text-brand-navy">Lý do chọn Track 3 (AI Application)</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">Tập trung khai thác Advanced Agent Patterns, Long-term Memory &
+                            Evaluation chuyên sâu dựa trên thế mạnh lớn nhất của nhóm là AI Engineering (4/5).</p>
+                        <p class="text-slate-500 mt-2 text-xs italic">
+                            * Nhóm không chọn Track 1 (Business) vì product concept đã vững chắc; không chọn Track 2 (Infra/Ops) vì hiện chưa đòi hỏi MLOps hay vLLM cluster cực lớn ở giai đoạn đầu.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <h4 class="font-bold text-brand-navy flex items-center mb-2">
+                            <span class="mr-2">🎯</span> Kỹ năng cần bổ sung
+                        </h4>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm">
+                            <li><strong>Production Evaluation:</strong> Đo lường Hallucination & Retrieval Quality.</li>
+                            <li><strong>Memory Management:</strong> Quản lý hội thoại đa bước dài hạn cho sinh viên.
+                            </li>
+                            <li><strong>Observability:</strong> Tăng cường khả năng theo dõi luồng RAG.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center">
+        <p>© 2026 Nhóm 26 - University Admissions & Student Support Agent Pitch Deck</p>
+        <p class="text-sm mt-2 font-mono">MVP/Growth Model • Hybrid Architecture • Cost-Optimized</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Optimization Data Storage
+        const optData = {
+            caching: {
+                title: '1. Semantic Caching (Bộ đệm ngữ nghĩa)',
+                timing: '🚀 Triển khai ngay (MVP)',
+                impact: 'Giảm Cost cho ~70% request',
+                difficulty: 'Trung bình',
+                description: 'Lưu cache cho các câu hỏi FAQ lặp lại có cùng nghĩa (VD: "Học phí bao nhiêu?" == "Trường thu phí thế nào?"). Trả lời tức thì, không tốn Token gọi LLM.',
+                icon: '🗂️'
+            },
+            compression: {
+                title: '2. Prompt Compression (Nén ngữ cảnh)',
+                timing: '🚀 Triển khai ngay (MVP)',
+                impact: 'Giảm mạnh Input Token Cost',
+                difficulty: 'Khó',
+                description: 'Tối ưu hóa các tài liệu RAG trước khi đưa vào prompt. Loại bỏ stop-words, format thừa để giữ lại core facts, giảm thiểu chi phí Token đắt đỏ trên mỗi request.',
+                icon: '🗜️'
+            },
+            routing: {
+                title: '3. Model Routing (Phân luồng Model)',
+                timing: '📈 Giai đoạn Growth',
+                impact: 'Tối ưu tỷ suất Hiệu năng/Chi phí',
+                difficulty: 'Rất Khó',
+                description: 'Dùng Classifier nhẹ để phân loại: Câu hỏi dễ -> Model giá rẻ (Claude Haiku/GPT-4o-mini). Câu hỏi suy luận sâu/Case cá nhân -> Model lớn (Claude Opus/GPT-4). Cần dữ liệu vận hành thực tế để làm tốt.',
+                icon: '🛤️'
+            }
+        };
+
+        // Function to update Optimization Content
+        function showOptDetail(key) {
+            // Update Buttons Styling
+            document.querySelectorAll('.opt-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-safe', 'text-white', 'border-brand-safe');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-300');
+            });
+
+            // Highlight clicked button based on text match (simple heuristic)
+            event.currentTarget.classList.remove('bg-white', 'text-slate-600', 'border-slate-300');
+            event.currentTarget.classList.add('bg-brand-safe', 'text-white', 'border-brand-safe');
+
+            // Render Content
+            const data = optData[key];
+            const contentArea = document.getElementById('opt-content-area');
+
+            contentArea.innerHTML = `
+                <div class="fade-in h-full flex flex-col justify-center">
+                    <div class="flex items-center mb-4">
+                        <div class="text-4xl mr-4">${data.icon}</div>
+                        <h3 class="text-2xl font-bold text-brand-navy">${data.title}</h3>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-sm font-semibold border border-slate-200">
+                            ⏱️ Thời điểm: ${data.timing}
+                        </span>
+                        <span class="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-sm font-semibold border border-amber-200">
+                            🎯 Tác động: ${data.impact}
+                        </span>
+                        <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-semibold border border-blue-200">
+                            ⚙️ Độ khó: ${data.difficulty}
+                        </span>
+                    </div>
+                    
+                    <p class="text-slate-700 text-lg leading-relaxed bg-slate-50 p-4 rounded border-l-4 border-brand-navy">
+                        ${data.description}
+                    </p>
+                </div>
+            `;
+        }
+
+        // Global Chart Defaults
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#475569'; // slate-600
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)'; // brand-navy
+
+        // Wrap 16-char logic for axis labels (Utility function)
+        function wrapText(text, maxChars) {
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxChars) {
+                    lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize default Optimization tab by simulating a click
+            // This prevents errors related to the event object being undefined during direct function call
+            document.querySelector('.opt-btn').click();
+
+            // 1. Chart: Bar - MVP vs Growth 
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctxGrowth, {
+                type: 'bar',
+                data: {
+                    labels: ['MVP (27k Reqs)', 'Growth (180k Reqs)'],
+                    datasets: [
+                        {
+                            label: 'Ngân sách dự kiến (Triệu VNĐ)',
+                            data: [6, 21],
+                            backgroundColor: ['#94a3b8', '#f59e0b'], // slate-400 vs brand-accent
+                            borderRadius: 6,
+                            borderWidth: 0,
+                            barPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' }, // slate-200
+                            title: { display: true, text: 'Triệu VNĐ', font: { weight: 'bold' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. Chart: Doughnut - Cost Breakdown
+            const ctxBreakdown = document.getElementById('costBreakdownChart').getContext('2d');
+            new Chart(ctxBreakdown, {
+                type: 'doughnut',
+                data: {
+                    labels: ['LLM / API Tokens', 'Chi phí Ẩn (Ops/Monitor)', 'Compute/Storage'],
+                    datasets: [{
+                        data: [50, 30, 20],
+                        backgroundColor: [
+                            '#f59e0b', // brand-accent (Token - largest)
+                            '#ef4444', // alert (Hidden cost - needs attention)
+                            '#0f172a'  // brand-navy (Compute - baseline)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ` ${context.label}: ~${context.parsed}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Chart: Radar - Skills Map
+            const ctxSkills = document.getElementById('skillsChart').getContext('2d');
+            new Chart(ctxSkills, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        wrapText('AI Engineering & App', 16),
+                        wrapText('Business & Product', 16),
+                        wrapText('Infra & Data Ops', 16)
+                    ],
+                    datasets: [{
+                        label: 'Mức độ năng lực',
+                        data: [4, 4, 2.5],
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)', // brand-safe transparent
+                        borderColor: '#10b981', // brand-safe
+                        pointBackgroundColor: '#0f172a',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#10b981',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                display: false // Hide numbers for cleaner look
+                            },
+                            grid: { color: '#e2e8f0' },
+                            angleLines: { color: '#e2e8f0' },
+                            pointLabels: {
+                                font: { size: 12, weight: 'bold' },
+                                color: '#0f172a'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
